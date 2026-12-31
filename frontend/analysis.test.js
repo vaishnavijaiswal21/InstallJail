@@ -70,3 +70,23 @@ test('mixed sources and unsupported lockfiles are rejected', () => {
   assert.ok(!valid('express', [{name:'package.json'}]))
   assert.ok(!valid('', [{name:'package-lock.json'}]))
 })
+
+test('manifest names are case-sensitive and archive extensions are case-insensitive', () => {
+  const validate = name => validatePackageInput({ packageName: '', packageVersion: '', files: [{ name }] })
+  for (const name of ['Package.json', 'package.JSON', 'PACKAGE.JSON']) {
+    assert.ok(validate(name).errors.packageSource, name)
+  }
+  for (const name of ['package.json', 'pkg.ZIP', 'pkg.WhL', 'pkg.TGZ', 'pkg.Tar.Gz']) {
+    assert.ok(validate(name).valid, name)
+  }
+})
+
+test('registry versions reject zero-padded numeric prereleases and empty identifiers', () => {
+  const validate = packageVersion => validatePackageInput({ packageName: 'express', packageVersion, files: [] })
+  for (const version of ['1.2.3-01', '1.2.3-rc.00', '1.2.3-a..b', '1.2.3-rc.', '1.2.3+.build', '1.2.3+build..1']) {
+    assert.ok(validate(version).errors.packageVersion, version)
+  }
+  for (const version of ['', 'latest', 'next-1', '1.2.3', '1.2.3-0', '1.2.3-rc.1', '1.2.3-01a+build.007', '1.2.3+01']) {
+    assert.ok(validate(version).valid, version)
+  }
+})

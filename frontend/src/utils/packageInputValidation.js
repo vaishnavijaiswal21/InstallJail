@@ -1,11 +1,19 @@
 const packageNamePattern = /^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/
-const versionPattern = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
+// Match backend/app/schemas/worker.py. Numeric prerelease identifiers follow
+// the same leading-zero rule as the core version. Build identifiers do not.
+const number = '(?:0|[1-9][0-9]*)'
+const prerelease = `(?:${number}|[0-9]*[A-Za-z-][A-Za-z0-9-]*)`
+const versionPattern = new RegExp(
+  String.raw`^${number}\.${number}\.${number}` +
+  String.raw`(?:-${prerelease}(?:\.${prerelease})*)?` +
+  String.raw`(?:\+[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?$`,
+)
 const archiveExtensions = ['.whl', '.zip', '.tgz', '.tar.gz']
-const supportedManifestNames = ['package.json']
 
 export function isSupportedPackageFile(file) {
+  if (file.name === 'package.json') return true
   const name = file.name.toLowerCase()
-  return supportedManifestNames.includes(name) || archiveExtensions.some((extension) => name.endsWith(extension))
+  return archiveExtensions.some((extension) => name.endsWith(extension))
 }
 
 export function formatFileSize(bytes) {

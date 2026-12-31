@@ -24,7 +24,7 @@ export default function NewAnalysisPage({ onNavigate }) {
     clearFeedback()
     if (incoming.length !== 1 || !isSupportedPackageFile(incoming[0])) {
       setFiles([])
-      setFileError('Select one package.json, ZIP, WHL, TGZ or TAR.GZ file.')
+      setFileError('Select one file named exactly package.json or a ZIP, WHL, TGZ or TAR.GZ archive.')
       return
     }
     setFiles(incoming)
